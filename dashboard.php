@@ -1,3 +1,28 @@
+<?php
+
+session_start();
+require './db.php';
+
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
+
+$stmt = $conn->prepare(
+       'SELECT u.nom, u.prenom, u.email, u.date_creation,
+           f.nom_formation,
+           (SELECT MAX(c.historique) FROM connexion c WHERE c.user_id = u.id) AS derniere_connexion
+    FROM users u
+    JOIN formation f ON f.id = u.formation_id
+    WHERE u.id = ?'
+);
+
+$stmt->bind_param('i', $_SESSION['user_id']);
+$stmt->execute();
+$user = $stmt->get_result()->fetch_assoc();
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -321,17 +346,16 @@
       <div class="brand">Espace<span>Membre</span></div>
     </div>
     <div class="navbar-right">
-      <span class="user-name"><?= htmlspecialchars($_SESSION['nom']) ?></span>
-      <div class="avatar">AO</div>
+      <span class="user-name"><?= htmlspecialchars($_SESSION['prenom'].' '.$_SESSION['nom']) ?></span>
     </div>
   </header>
 
   <!-- ===== SIDEBAR ===== -->
   <aside class="sidebar" id="sidebar">
-    <a href="#" class="nav-link active">
+    <a href="./dashboard.php" class="nav-link active">
       <span class="icon">🏠</span> Tableau de bord
     </a>
-    <a href="profil.html" class="nav-link">
+    <a href="./profile.php" class="nav-link">
       <span class="icon">👤</span> Mon profil
     </a>
     <a href="#" class="nav-link">
@@ -340,7 +364,7 @@
     <a href="#" class="nav-link">
       <span class="icon">⚙️</span> Paramètres
     </a>
-    <a href="#" class="nav-link">
+    <a href="./logout.php" class="nav-link">
       <span class="icon">🚪</span> Déconnexion
     </a>
     <div class="sidebar-footer">Espace Membre v1.0</div>
@@ -352,12 +376,12 @@
   <!-- ===== MAIN ===== -->
   <main class="main">
     <h1 class="page-title">Tableau de bord</h1>
-    <p class="page-subtitle">Bienvenue, Aymen. Voici un aperçu de votre espace.</p>
+    <p class="page-subtitle">Bienvenue, <?= htmlspecialchars($_SESSION['prenom'].' '.$_SESSION['nom']) ?> . Voici un aperçu de votre espace.</p>
 
     <div class="stats">
       <div class="stat-card">
-        <div class="stat-label">Formations</div>
-        <div class="stat-value">1</div>
+        <div class="stat-label">Formation</div>
+        <div class="stat-value"><?= htmlspecialchars($user['nom_formation']) ?></div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Modules terminés</div>
@@ -369,10 +393,10 @@
       </div>
       <div class="stat-card">
         <div class="stat-label">Dernière connexion</div>
-        <div class="stat-value" style="font-size:1rem;">29 déc. 2026</div>
+        <div class="stat-value" style="font-size:1rem;"><?= $user['derniere_connexion'] ? date('d/m/Y H:i', strtotime($user['derniere_connexion'])) : '—' ?>
       </div>
     </div>
-
+    </div>
     <div class="panel">
       <h2>Activité récente</h2>
       <ul class="activity-list">

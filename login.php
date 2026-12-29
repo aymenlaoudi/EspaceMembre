@@ -1,3 +1,37 @@
+<?php
+session_start();
+require __DIR__ . '/db.php';
+
+$error = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email    = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if ($email === '' || $password === '') {
+        $error = 'Veuillez remplir tous les champs.';
+    } else {
+        $stmt = $conn->prepare('SELECT * FROM users WHERE email = ?');
+        $stmt->bind_param('s', $email);
+        $stmt->execute();
+        $user = $stmt->get_result()->fetch_assoc();
+
+        if ($user && $password === $user['password']) {
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['nom']     = $user['nom'];
+            $_SESSION['prenom']     = $user['prenom'];
+            $_SESSION['email']     = $user['email'];
+            $_SESSION['password']     = $user['password'];
+            header('Location: dashboard.php');
+            exit;
+        }
+        $error = 'Email ou mot de passe incorrect.';
+    }
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>

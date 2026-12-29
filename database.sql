@@ -26,17 +26,17 @@ CREATE TABLE connexion (
 );
 
 INSERT INTO formation (nom_formation)
-VALUES('Développement web'),
+VALUES('Developpement web'),
     ('Design graphique'),
     ('Data'),
-    ('Cybersécurité');
+    ('Cybersecurite');
 
 INSERT INTO users (nom, prenom, email, password, formation_id, date_creation)
 VALUES('Bernard', 'Hugo', 'Hugo.Bernard@gmail.com', '123456', 1, '2026-10-12' ),
     ('Laurent', 'Emma', 'Emma.Laurent@gmail.com', '123456', 2, '2026-11-01'),
-    ('Martin', 'Léa', 'Léa.Martin@gmail.com', '123456', 1, '2026-11-04'),
+    ('Martin', 'Lea', 'Lea.Martin@gmail.com', '123456', 1, '2026-11-04'),
     ('Moreau', 'Lucas', 'Lucas.Moreau@gmail.com', '123456', 1, '2026-11-10'),
-    ('Petit', 'Chloé', 'Chloé.Petit@gmail.com', '123456', 3, '2026-11-01'),
+    ('Petit', 'Chloe', 'Chloe.Petit@gmail.com', '123456', 3, '2026-11-01'),
     ('Roux', 'Nathan', 'Nathan.Roux@gmail.com', '123456', 2, '2026-11-01');
 
 INSERT INTO connexion (user_id, historique)
@@ -49,4 +49,3 @@ VALUES(3,'2026-12-24 14:30:00'),
     (4 , DEFAULT),
     (6, DEFAULT);
 
-show tables;
