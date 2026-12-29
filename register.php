@@ -1,12 +1,38 @@
 <?php
 session_start();
-require 'db.php';
+require './db.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name     = $_POST['name'];
+    $email    = $_POST['email'];
+    $password = $_POST['password'];
+    $confirm  = $_POST['confirm'];
+
+    // formation option value -> database id
+    $formations = [
+        'developpement-web' => 1,
+        'design-graphique'  => 2,
+        'data'              => 3,
+        'cybersecurite'     => 4
+    ];
+    $formation_id = $formations[$_POST['formation']];
+
+    // split full name into nom + prenom
+    $parts  = explode(' ', $name, 2);
+    $nom    = $parts[0];
+    $prenom = $parts[1] ?? '';
+
+    // simple check
+    if ($password == $confirm) {
+        $conn->query("INSERT INTO users (nom, prenom, email, password, formation_id, date_creation)
+                      VALUES ('$nom', '$prenom', '$email', '$password', '$formation_id', CURDATE())");
+
+        header('Location: login.php');
+        exit;
+    } else {
+        echo "Passwords do not match";
+    }
 }
-
 ?>
 
 <!DOCTYPE html>
