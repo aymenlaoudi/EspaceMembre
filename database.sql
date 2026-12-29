@@ -1,4 +1,4 @@
-CREATE DATABASE espace_membre;
+CREATE DATABASE IF NOT EXISTS espace_membre;
 USE espace_membre;
 
 CREATE TABLE formation (
@@ -21,7 +21,7 @@ CREATE TABLE users (
 CREATE TABLE connexion (
     id_connexion INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
-    historique TIMESTAMP,
+    historique TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
@@ -46,7 +46,7 @@ VALUES(3,'2026-12-24 14:30:00'),
     (2,'2026-12-22 08:55:00'),
     (4, NULL),
     (6, NULL),
-    (4),
-    (6);
+    (4 , DEFAULT),
+    (6, DEFAULT);
 
 show tables;
