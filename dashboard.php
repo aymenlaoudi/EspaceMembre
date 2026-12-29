@@ -3,21 +3,19 @@
 session_start();
 require './db.php';
 
-
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
+
 $stmt = $conn->prepare(
-       'SELECT u.nom, u.prenom, u.email, u.date_creation,
-           f.nom_formation,
-           (SELECT MAX(c.historique) FROM connexion c WHERE c.user_id = u.id) AS derniere_connexion
+  'SELECT u.nom, u.prenom, f.nom_formation,
+           (SELECT MAX(historique) FROM connexion WHERE user_id = u.id) AS derniere_connexion
     FROM users u
     JOIN formation f ON f.id = u.formation_id
     WHERE u.id = ?'
-);
-
+    );
 $stmt->bind_param('i', $_SESSION['user_id']);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
@@ -393,9 +391,10 @@ $user = $stmt->get_result()->fetch_assoc();
       </div>
       <div class="stat-card">
         <div class="stat-label">Dernière connexion</div>
-        <div class="stat-value" style="font-size:1rem;"><?= $user['derniere_connexion'] ? date('d/m/Y H:i', strtotime($user['derniere_connexion'])) : '—' ?>
+        <div class="stat-value" style="font-size:1rem;">
+          <?= $user['derniere_connexion'] ? date('d/m/Y H:i', strtotime($user['derniere_connexion'])) : '—' ?>
+        </div>
       </div>
-    </div>
     </div>
     <div class="panel">
       <h2>Activité récente</h2>

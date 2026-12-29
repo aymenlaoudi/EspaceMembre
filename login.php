@@ -18,17 +18,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $stmt->get_result()->fetch_assoc();
 
         if ($user && $password === $user['password']) {
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['nom']     = $user['nom'];
-            $_SESSION['prenom']     = $user['prenom'];
-            $_SESSION['email']     = $user['email'];
-            $_SESSION['password']     = $user['password'];
-            header('Location: dashboard.php');
-            exit;
+          $_SESSION['user_id'] = $user['id'];
+          $_SESSION['nom']     = $user['nom'];
+          $_SESSION['prenom']  = $user['prenom'];
+          $stmt2 = $conn->prepare("INSERT INTO connexion (user_id) VALUES (?)");
+          $stmt2->bind_param('i', $user['id']);
+          $stmt2->execute();
+          header('Location: dashboard.php');
+          exit;
         }
         $error = 'Email ou mot de passe incorrect.';
     }
 }
+
 ?>
 
 
@@ -200,7 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="card">
 
     <!-- BACK TO HOME -->
-    <a href="index.php" class="back-home" aria-label="Back to home" title="Back to home">←</a>
+    <a href="./index.php" class="back-home" aria-label="Back to home" title="Back to home">←</a>
 
     <div class="brand">
       <span class="badge">Espace Membre</span>
